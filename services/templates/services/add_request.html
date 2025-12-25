@@ -36,6 +36,16 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+    min-height: 300px;
+}
+
+/* Ensure images maintain horizontal aspect on mobile */
+@media (max-width: 768px) {
+    .header-background-image {
+        background-size: 100% auto; /* Width 100%, height auto to maintain aspect ratio */
+        background-position: center top;
+        min-height: 150px; /* Each image gets minimum 150px height on mobile */
+    }
 }
 </style>
 
@@ -44,8 +54,8 @@
     {# --- SERVICE INTRODUCTION HEADER WITH BACKGROUND IMAGES --- #}
     <div class="relative bg-white rounded-xl shadow-2xl mb-10 overflow-hidden min-h-[300px]"> 
         
-        {# Background Image Grid #}
-        <div class="absolute inset-0 grid grid-cols-2 gap-0 z-0">
+        {# Background Image Grid - Stacks vertically on mobile, side-by-side on desktop #}
+        <div class="absolute inset-0 grid grid-cols-1 md:grid-cols-2 gap-0 z-0">
             <div class="header-background-image" style="background-image: url('{% static 'images/smj1.jpg' %}');"></div>
             <div class="header-background-image" style="background-image: url('{% static 'images/smj2.jpg' %}');"></div>
         </div>
@@ -59,27 +69,40 @@
             
             <div class="space-y-3 border-l-4 border-indigo-300 pl-4 bg-indigo-600/50 p-4 rounded-lg">
                 <h2 class="text-xl font-semibold">We Specialize In:</h2>
-                <ul class="list-disc list-inside space-y-1 text-sm md:text-base">
-                    <li>**Studio Setup:** Design and installation of small, medium, and large studios for TV, podcast, YouTube, and streaming.</li>
-                    <li>**Digital Photography & Video Graphy:** Professional coverage for all events.</li>
-                    <li>**Audiovisual Equipment:** Rental, sales, and repair of Cameras, Projectors, and Parts.</li>
-                    <li>**Custom Solutions:** Graphic Design, Printing, and technical consultation.</li>
+                <ul class="list-disc list-inside space-y-2 text-sm md:text-base">
+                    <li><strong>Studio Setup:</strong> Design and installation of small, medium, and large studios for TV, podcast, YouTube, and streaming.</li>
+                    <li><strong>Digital Photography & Videography:</strong> Professional coverage for all events.</li>
+                    <li><strong>Audiovisual Equipment:</strong> Rental, sales, and repair of Cameras, Projectors, and Parts.</li>
+                    <li><strong>Custom Solutions:</strong> Graphic Design, Printing, and technical consultation.</li>
                 </ul>
             </div>
         </div>
     </div>
     {# --- END SERVICE INTRODUCTION HEADER WITH BACKGROUND IMAGES --- #}
 
+    {# --- MOBILE ONLY: Quick Submission Tips BEFORE form --- #}
+    <div class="lg:hidden mb-6">
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-lg shadow">
+            <h3 class="text-xl font-bold text-yellow-800 mb-3">Quick Submission Tips</h3>
+            <ul class="text-sm text-gray-700 space-y-2">
+                <li><span class="font-semibold">1. Be Specific:</span> Detail the make, model, and exact problem (e.g., "Canon EOS 5D Mark IV shutter jammed").</li>
+                <li><span class="font-semibold">2. Attach Photos:</span> Use the attachment section to include clear photos of the damage or required repair.</li>
+                <li><span class="font-semibold">3. Track Your Request:</span> After submitting, you can chat with us directly about your request and receive quotes in real-time.</li>
+            </ul>
+        </div>
+    </div>
+    {# --- END MOBILE QUICK TIPS --- #}
+
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
         
-        {# --- NEW: SIDEBAR/GUIDE --- #}
-        <div class="lg:col-span-1 space-y-6">
+        {# --- SIDEBAR/GUIDE - Hidden on mobile, shown on desktop in left column --- #}
+        <div class="hidden lg:block lg:col-span-1 space-y-6">
             <div class="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-lg shadow">
                 <h3 class="text-xl font-bold text-yellow-800 mb-3">Quick Submission Tips</h3>
                 <ul class="text-sm text-gray-700 space-y-2">
-                    <li>1. **Be Specific:** Detail the make, model, and exact problem (e.g., "Canon EOS 5D Mark IV shutter jammed").</li>
-                    <li>2. **Attach Photos:** Use the attachment section to include clear photos of the damage or required repair.</li>
-                    <li>3. **Check Email:** We will send an initial response and any quote to your provided contact email.</li>
+                    <li><span class="font-semibold">1. Be Specific:</span> Detail the make, model, and exact problem (e.g., "Canon EOS 5D Mark IV shutter jammed").</li>
+                    <li><span class="font-semibold">2. Attach Photos:</span> Use the attachment section to include clear photos of the damage or required repair.</li>
+                    <li><span class="font-semibold">3. Track Your Request:</span> After submitting, you can chat with us directly about your request and receive quotes in real-time.</li>
                 </ul>
             </div>
             
@@ -90,17 +113,17 @@
             
             <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-700">
                 <h4 class="font-semibold mb-1">Our Process:</h4>
-                <ol class="list-decimal list-inside ml-2">
+                <ol class="list-decimal list-inside ml-2 space-y-1">
                     <li>Submit Request</li>
-                    <li>We Review (Status: PENDING)</li>
-                    <li>We Send Quote (Status: QUOTED)</li>
-                    <li>**You Approve & Send Product (If Repair Service)**</li>
-                    <li>We Begin Work (Status: IN PROGRESS)</li>
-                    <li>Delivery to Client (Upon Completion)</li>
+                    <li>We Review <span class="text-xs italic">(Status: PENDING)</span></li>
+                    <li>We Send Quote <span class="text-xs italic">(Status: QUOTED)</span></li>
+                    <li><strong>You Approve & Send Product</strong> <span class="text-xs italic">(If Repair Service)</span></li>
+                    <li>We Begin Work <span class="text-xs italic">(Status: IN PROGRESS)</span></li>
+                    <li>Delivery to Client <span class="text-xs italic">(Upon Completion)</span></li>
                 </ol>
             </div>
         </div>
-        {# --- END NEW: SIDEBAR/GUIDE --- #}
+        {# --- END SIDEBAR/GUIDE --- #}
 
 
         {# --- MAIN FORM AREA --- #}
@@ -133,15 +156,16 @@
                 {% endfor %}
 
                 <div class="flex flex-col border p-4 rounded-lg bg-gray-50">
-                    <label class="mb-2 font-semibold text-gray-700">Attachment (Max 4 images)</label>
+                    <label class="mb-4 font-semibold text-gray-700">Attachments (Upload up to 4 images)</label>
                     
                     {{ formset.management_form }}
                     
-                    <div id="formset-container" class="flex flex-wrap gap-4 items-start">
+                    <div id="formset-container" class="space-y-4">
                         {% for form_field in formset %}
-                            <div id="attachment-form-{{ forloop.counter0 }}" class="attachment-form-item flex-1 min-w-0 my-2">
+                            <div id="attachment-form-{{ forloop.counter0 }}" class="attachment-form-item">
                                 {% for hidden in form_field.hidden_fields %}{{ hidden }}{% endfor %}
                                 
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Image {{ forloop.counter }}</label>
                                 {{ form_field.file }} 
                                 
                                 <div id="preview-{{ form_field.file.id_for_label }}" class="mt-2"></div>
@@ -155,7 +179,7 @@
                 </div>
                 
                 <button type="submit" 
-                        class="w-full py-3 bg-indigo-600 text-white font-bold rounded-lg shadow-md hover:bg-indigo-700 transition duration-300 transform hover:scale-[1.01]">
+                        class="w-full py-3 bg-slate-800 text-white font-bold rounded-lg shadow-md hover:bg-slate-900 transition duration-300 transform hover:scale-[1.01]">
                     Send Request
                 </button>
             </form>
@@ -164,6 +188,28 @@
         {# --- END MAIN FORM AREA --- #}
 
     </div>
+
+    {# --- MOBILE ONLY: Button and Process AFTER form --- #}
+    <div class="lg:hidden mt-10 space-y-6">
+        <a href="{% url 'services:customer_requests_list' %}"
+           class="block w-full text-center py-3 border border-indigo-600 text-indigo-600 font-bold rounded-lg shadow-md hover:bg-indigo-50 transition duration-300">
+            View My Pending Requests
+        </a>
+        
+        <div class="bg-gray-100 p-4 rounded-lg text-sm text-gray-700">
+            <h4 class="font-semibold mb-1">Our Process:</h4>
+            <ol class="list-decimal list-inside ml-2 space-y-1">
+                <li>Submit Request</li>
+                <li>We Review <span class="text-xs italic">(Status: PENDING)</span></li>
+                <li>We Send Quote <span class="text-xs italic">(Status: QUOTED)</span></li>
+                <li><strong>You Approve & Send Product</strong> <span class="text-xs italic">(If Repair Service)</span></li>
+                <li>We Begin Work <span class="text-xs italic">(Status: IN PROGRESS)</span></li>
+                <li>Delivery to Client <span class="text-xs italic">(Upon Completion)</span></li>
+            </ol>
+        </div>
+    </div>
+    {# --- END MOBILE ONLY SIDEBAR --- #}
+
 </div>
 
 <script>

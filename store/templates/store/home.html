@@ -1,15 +1,18 @@
 {% extends 'store/base.html' %} 
 {% load static %}
 
-{% block title %}Welcome Home{% endblock %}
+{% block title %}Camera Repairs & Electronics in Ghana - Image Electronics{% endblock %}
 
 {% block content %}
     <div class="text-center py-12 bg-white rounded-xl shadow-lg mb-10">
-        <h1 class="text-6xl font-extrabold text-gray-900 mb-4">
+        <h1 class="text-5xl font-extrabold text-gray-900 mb-2">
             Image <span class="text-indigo-600">Electronics</span>
         </h1>
-        <p class="text-xl text-gray-600 max-w-2xl mx-auto mb-8">
-            Your trusted source for the latest cameras, tech accessories, and professional repair services.
+        <h2 class="text-2xl font-semibold text-gray-700 mb-6">
+            Professional Camera Repairs & Tech Services in Ghana
+        </h2>
+        <p class="text-lg text-gray-600 max-w-3xl mx-auto mb-8">
+            Expert camera repair services in Accra, Ghana. We repair cameras, lenses, drones, and provide tech accessories. Trusted by photographers for fast, professional service.
         </p>
         
         <div class="flex justify-center space-x-6 mb-12">
@@ -25,7 +28,7 @@
 
         {# --- HERO IMAGE SECTION: Using imj1.jpg --- #}
         <div class="max-w-4xl mx-auto relative -mt-8 mb-12 rounded-lg overflow-hidden shadow-2xl transform hover:scale-102 transition duration-500 ease-in-out">
-            <img src="{% static 'images/imj1.jpg' %}" alt="Image Electronics Hero Image" class="w-full h-auto object-cover max-h-96">
+                <img src="{{ SAFE_STATIC_CLOUDINARY_IMJ1_URL }}" alt="Image Electronics Hero Image" class="w-full h-auto object-cover max-h-96">
             <div class="absolute inset-0 bg-gradient-to-t from-gray-900/50 to-transparent"></div> 
             <div class="absolute bottom-6 left-6 text-white text-3xl font-bold">Cutting-Edge Technology</div>
         </div>
@@ -44,9 +47,9 @@
         
         <div class="p-6 bg-white rounded-lg shadow-lg flex flex-col items-center">
             {# UPDATED: Larger Image (w-48 h-48) for Expert Service (imj3.jpg) #}
-            <img src="{% static 'images/imj3.jpg' %}" alt="Expert Service Icon" class="w-48 h-48 mb-4 object-contain">
-            <h3 class="text-2xl font-bold text-gray-800 mb-3">Expert Service</h3>
-            <p class="text-gray-600">Get your equipment repaired or custom projects handled by our skilled technicians.</p>
+            <img src="{% static 'images/imj3.jpg' %}" alt="Expert Camera Repair Services in Ghana" class="w-48 h-48 mb-4 object-contain">
+            <h3 class="text-2xl font-bold text-gray-800 mb-3">Professional Repair Services</h3>
+            <p class="text-gray-600">Camera repairs, lens cleaning, drone repairs, and custom projects handled by our certified technicians in Accra.</p>
         </div>
         
         <div class="p-6 bg-white rounded-lg shadow-lg flex flex-col items-center">

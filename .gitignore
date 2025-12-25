@@ -20,6 +20,13 @@ var/
 .installed.cfg
 *.egg
 
+# -------------------------------------------------------------
+# 🚀 CRITICAL SECURITY ADDITION
+# -------------------------------------------------------------
+# Ignore the file containing SECRET_KEY, email passwords, etc.
+.env
+# -------------------------------------------------------------
+
 # Django
 *.log
 *.pot
@@ -27,6 +34,10 @@ var/
 db.sqlite3
 media/
 product_photos/
+
+# Ignore collected static files directory (if used)
+static_root/
+staticfiles/
 
 # Virtual Environment
 env/
@@ -50,3 +61,13 @@ npm-debug.log
 
 # Tailwind
 static/css/output.css
+
+# Sensitive exports and local dumps
+railway_vars_export.json
+railway_dump.json
+railway_dump-*.json
+auth.json
+*.dump
+*.sql
+.env.local
+.env

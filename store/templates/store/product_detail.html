@@ -1,7 +1,35 @@
 {% extends 'store/base.html' %}
-{% load static %}
+{% load static cloudinary_helpers %}
 
 {% block title %}{{ product.name }}{% endblock %}
+
+{% block extra_head %}
+{# --- Product Schema Markup (for Google Rich Snippets) --- #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "{{ product.name }}",
+  "description": "{{ product.description|truncatewords:50 }}",
+  "image": "{% if images %}{{ images.0.image|cloud_url }}{% else %}{% endif %}",
+  "brand": {
+    "@type": "Brand",
+    "name": "Image Electronics"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "{{ request.build_absolute_uri }}",
+    "priceCurrency": "GHS",
+    "price": "{% if product.discount_price and product.discount_price < product.price %}{{ product.discount_price }}{% else %}{{ product.price }}{% endif %}",
+    "availability": "{% if product.stock_quantity > 0 %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+    "inventoryLevel": {
+      "@type": "QuantitativeValue",
+      "value": {{ product.stock_quantity }}
+    }
+  }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -13,7 +41,7 @@
                 <!-- Primary Image Display (Using the first image as main, or placeholder) -->
                 {% with main_image=images.0 %}
                 <img id="main-product-image" 
-                    src="{% if main_image %}{{ main_image.image.url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
+                    src="{% if main_image %}{{ main_image.image|cloud_url }}{% else %}{% static 'images/placeholder.jpg' %}{% endif %}" 
                     alt="{{ product.name }}" 
                     class="w-full h-96 object-contain rounded-lg mb-4 bg-white transition duration-300">
                 {% endwith %}
@@ -21,10 +49,10 @@
                 <!-- Thumbnail Grid -->
                 <div class="flex space-x-3 overflow-x-auto p-2 bg-white rounded-md shadow-inner">
                     {% for image in images %}
-                    <img src="{{ image.image.url }}" 
+                    <img src="{{ image.image|cloud_url }}" 
                         alt="Thumbnail {{ forloop.counter }}" 
                         class="w-20 h-20 object-cover rounded-md cursor-pointer border-2 border-transparent hover:border-indigo-600 transition duration-150 thumbnail-image"
-                        data-full-url="{{ image.image.url }}"
+                        data-full-url="{{ image.image|cloud_url }}"
                     >
                     {% empty %}
                     <p class="text-gray-500 text-sm">No additional images available.</p>
@@ -55,8 +83,8 @@
                 
                 {% if product.stock_quantity > 0 %}
                 <!-- ENABLED Button -->
-                <button data-product="{{ product.id }}" data-action="add" 
-                        class="add-to-cart flex-1 bg-indigo-600 text-white py-3 px-6 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition duration-300 shadow-md">
+                <button type="button" data-product="{{ product.id }}" data-action="add" 
+                    class="add-to-cart flex-1 bg-indigo-600 text-white py-3 px-6 rounded-lg text-lg font-semibold hover:bg-indigo-700 transition duration-300 shadow-md">
                     Add to Cart
                 </button>
                 {% else %}
@@ -77,16 +105,26 @@
                 </div>
             </div>
 
-            <!-- Additional Details -->
+            <!-- Additional Details: Specifications (only show if present) -->
+            {% if product.description or product.specifications.exists %}
             <div class="mt-10 border-t pt-6">
+                {% if product.specifications.exists %}
                 <h3 class="text-xl font-semibold mb-3">Product Specifications</h3>
                 <ul class="space-y-2 text-gray-600">
-                    <li><strong>Category:</strong> {{ product.category.name|default:"Uncategorized" }}</li>
-                    <li><strong>SKU:</strong> {{ product.sku|default:"N/A" }}</li>
-                    <li><strong>Weight:</strong> {{ product.weight|default:"N/A" }}</li>
-                    <!-- Add more product fields as needed -->
+                    {% for spec in product.specifications.all %}
+                        <li><strong>{{ spec.name }}:</strong> {{ spec.value }}</li>
+                    {% endfor %}
                 </ul>
+                {% endif %}
+
+                {% if product.description %}
+                <div class="mt-4">
+                    <h3 class="text-xl font-semibold mb-2">Description</h3>
+                    <div class="text-gray-700">{{ product.description|linebreaksbr }}</div>
+                </div>
+                {% endif %}
             </div>
+            {% endif %}
         </div>
     </div>
 </div>

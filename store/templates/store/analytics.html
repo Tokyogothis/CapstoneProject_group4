@@ -1,0 +1,251 @@
+{% extends 'base_portal.html' %}
+{% load humanize %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block main_content %}
+<div class="px-4 py-8 sm:px-6 lg:px-8">
+  {# Debug banner removed: cleaned up duplicate trend links #}
+  <div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Analytics</h1>
+    <div class="flex items-center space-x-3">
+      <a href="{% url 'portal:inventory_dashboard' %}" class="text-sm text-indigo-600">← Back to Dashboard</a>
+      {# Removed duplicate trend buttons: links to trends are available from Traffic Over Time card only #}
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white shadow rounded-lg border p-4">
+      <p class="text-sm text-gray-500">Total Products</p>
+      <p class="text-2xl font-semibold">{{ total_products }}</p>
+    </div>
+    <div class="bg-white shadow rounded-lg border p-4">
+      <p class="text-sm text-gray-500">Low Stock (≤5)</p>
+      <p class="text-2xl font-semibold">{{ low_stock_count }}</p>
+    </div>
+    <div class="bg-white shadow rounded-lg border p-4">
+      <p class="text-sm text-gray-500">Total Orders (Completed)</p>
+      <p class="text-2xl font-semibold">{{ total_orders }}</p>
+    </div>
+    <div class="bg-white shadow rounded-lg border p-4">
+      <p class="text-sm text-gray-500">Pending Orders</p>
+      <p class="text-2xl font-semibold">{{ pending_orders }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white shadow rounded-lg border p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-3">Revenue</h2>
+    <p class="text-sm text-gray-500">Total Revenue (completed orders)</p>
+    <p class="text-2xl font-semibold">GHC {{ total_revenue|floatformat:2|intcomma }}</p>
+    <p class="text-sm text-gray-500 mt-2">Average Order Value: GHC {{ avg_order_value|floatformat:2|intcomma }}</p>
+  </div>
+
+  <div class="bg-white shadow rounded-lg border p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-3">Page Visits</h2>
+    <p class="text-sm text-gray-500">Total Visits (all pages): <strong>{{ total_visits }}</strong></p>
+    <p class="text-sm text-gray-500">Site Visits (unique sessions): <strong>{{ site_visits }}</strong></p>
+    <div class="mt-4">
+      <h4 class="font-semibold">Top Pages</h4>
+      <ol class="list-decimal list-inside text-sm mt-2">
+        {% for p in all_pages_desc %}
+          <li>{{ p.path }} — {{ p.count }} visits</li>
+        {% empty %}
+          <li class="text-gray-500">No data</li>
+        {% endfor %}
+      </ol>
+    </div>
+
+    {# Exit Pages section removed per request #}
+  </div>
+
+  <div class="bg-white shadow rounded-lg border p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">Traffic Over Time</h2>
+      <div class="flex items-center space-x-3 text-sm">
+        <label class="inline-flex items-center space-x-2">
+          <input id="toggle-visits" type="checkbox" class="h-4 w-4" checked>
+          <span>Page Visits</span>
+        </label>
+        <label class="inline-flex items-center space-x-2">
+          <input id="toggle-sessions" type="checkbox" class="h-4 w-4" checked>
+          <span>Unique Sessions</span>
+        </label>
+        <!-- Single entry point to the full trends page -->
+        <a href="{% url 'portal:analytics_trends' %}" class="ml-3 inline-flex items-center px-3 py-1.5 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">View Traffic Trends</a>
+      </div>
+    </div>
+
+    <p class="text-sm text-gray-500 mb-4">Interactive line chart showing the last 30 days. Hover for details, click legend to toggle series.</p>
+
+    <div class="w-full">
+      <canvas id="pvChart" height="140"></canvas>
+    </div>
+
+    {# JSON data passed safely from the view #}
+    {{ visits_timeseries_labels|json_script:"pv_labels" }}
+    {{ visits_timeseries_values|json_script:"pv_values" }}
+    {{ sessions_timeseries_values|json_script:"pv_sessions" }}
+
+    <!-- Load Chart.js deferred and initialize chart safely after DOM is ready. -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <script defer>
+      (function () {
+        const dbgElId = 'pv_debug';
+        function dbg(msg) {
+          try {
+            const el = document.getElementById(dbgElId);
+            if (el) el.textContent += msg + '\n';
+            console.log(msg);
+          } catch (e) {
+            console.log('dbg fail', e);
+          }
+        }
+
+        function safeParse(id) {
+          try {
+            const el = document.getElementById(id);
+            if (!el) return [];
+            return JSON.parse(el.textContent || '[]');
+          } catch (e) {
+            console.warn('Failed to parse', id, e);
+            return [];
+          }
+        }
+
+        function initChart() {
+          try {
+            const labels = safeParse('pv_labels');
+            const visits = safeParse('pv_values');
+            const sessions = safeParse('pv_sessions');
+
+            dbg('pv_labels present=' + !!document.getElementById('pv_labels'));
+            dbg('pv_values present=' + !!document.getElementById('pv_values'));
+            dbg('pv_sessions present=' + !!document.getElementById('pv_sessions'));
+            dbg('labels length=' + labels.length + ', visits length=' + visits.length + ', sessions length=' + sessions.length);
+
+            if (!labels.length || (!visits.length && !sessions.length)) {
+              dbg('Chart data empty; skipping render');
+              return;
+            }
+
+            const canvas = document.getElementById('pvChart');
+            if (!canvas) {
+              dbg('pvChart canvas not found');
+              return;
+            }
+
+            const ctx = canvas.getContext('2d');
+            const gradA = ctx.createLinearGradient(0, 0, 0, 200);
+            gradA.addColorStop(0, 'rgba(79,70,229,0.45)');
+            gradA.addColorStop(1, 'rgba(79,70,229,0.05)');
+
+            const gradB = ctx.createLinearGradient(0, 0, 0, 200);
+            gradB.addColorStop(0, 'rgba(6,182,212,0.35)');
+            gradB.addColorStop(1, 'rgba(6,182,212,0.03)');
+
+            const data = {
+              labels: labels,
+              datasets: [
+                {
+                  label: 'Page Visits',
+                  data: visits,
+                  borderColor: '#4f46e5',
+                  backgroundColor: gradA,
+                  tension: 0.35,
+                  pointRadius: 3,
+                  fill: true,
+                },
+                {
+                  label: 'Unique Sessions',
+                  data: sessions,
+                  borderColor: '#06b6d4',
+                  backgroundColor: gradB,
+                  tension: 0.35,
+                  pointRadius: 3,
+                  fill: true,
+                }
+              ]
+            };
+
+            const config = {
+              type: 'line',
+              data: data,
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                  legend: { display: true, position: 'top' },
+                  tooltip: { mode: 'index', intersect: false }
+                },
+                scales: {
+                  x: { display: true, grid: { display: false } },
+                  y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+              }
+            };
+
+            new Chart(ctx, config);
+
+            const t1 = document.getElementById('toggle-visits');
+            const t2 = document.getElementById('toggle-sessions');
+            // chart toggles will work if present
+            if (t1) t1.addEventListener('change', function (e) { Chart.getChart(ctx.canvas).setDatasetVisibility(0, e.target.checked); Chart.getChart(ctx.canvas).update(); });
+            if (t2) t2.addEventListener('change', function (e) { Chart.getChart(ctx.canvas).setDatasetVisibility(1, e.target.checked); Chart.getChart(ctx.canvas).update(); });
+
+            dbg('Chart rendered');
+          } catch (err) {
+            dbg('Chart render error: ' + String(err));
+            console.error('Chart render error', err);
+          }
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initChart);
+        } else {
+          initChart();
+        }
+      })();
+    </script>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white shadow rounded-lg border p-4">
+      <h3 class="font-semibold mb-3">Top Selling Products</h3>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-gray-500">
+            <th>Product</th>
+            <th class="text-right">Sold</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in product_sales %}
+          <tr class="border-t">
+            <td class="py-2">{{ p.name }}</td>
+            <td class="py-2 text-right">{{ p.sold_count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="2" class="py-2 text-gray-500">No sales yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="bg-white shadow rounded-lg border p-4">
+      <h3 class="font-semibold mb-3">Latest Activity</h3>
+      <ul class="text-sm space-y-3">
+        {% for a in latest_activities %}
+        <li class="border-b pb-2">
+          <div class="text-gray-700">{{ a.description }}</div>
+          <div class="text-xs text-gray-500">by {% if a.user %}{{ a.user.username }}{% else %}System{% endif %} · {{ a.action_time|naturaltime }}</div>
+        </li>
+        {% empty %}
+        <li class="text-gray-500">No activity yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+</div>
+{% endblock main_content %}

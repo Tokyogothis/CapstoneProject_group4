@@ -1,9 +1,59 @@
 <!DOCTYPE html>
-{% load static %}
+{% load static cloudinary_helpers %}
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Image Electronics - Professional camera repairs, tech accessories, and electronics services in Accra, Ghana. Expert repair services for cameras, lenses, drones and more.">
+    
+    {# --- Favicon (Logo in Browser Tab) --- #}
+    <link rel="icon" type="image/webp" href="{% static 'images/imjlogo.webp' %}">
+    <link rel="shortcut icon" type="image/webp" href="{% static 'images/imjlogo.webp' %}">
+    
+    {# --- Google Site Verification --- #}
+    <meta name="google-site-verification" content="lV65DM5cCb0GyDN11ZbkaaTP9yThNm44B49KJWHsk-E" />
+    
+    {# --- Organization Schema Markup (for Google Knowledge Panel & Logo in Search Results) --- #}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": ["Organization", "LocalBusiness"],
+      "name": "Image Electronics",
+      "url": "https://www.imageelectronics.org",
+      "logo": "https://www.imageelectronics.org/static/images/imjlogo.webp",
+      "description": "Professional camera repairs and electronics services in Ghana",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "JP4F+9JV, Kwashieman",
+        "addressLocality": "Accra",
+        "addressCountry": "GH"
+      },
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+233-24-287-2458",
+        "contactType": "Customer Service"
+      },
+      "areaServed": "Ghana",
+      "priceRange": "GH₵",
+      "service": [
+        {
+          "@type": "Service",
+          "name": "Camera Repair",
+          "description": "Professional camera and lens repair services"
+        },
+        {
+          "@type": "Service",
+          "name": "Drone Repair",
+          "description": "Drone and photography equipment repairs"
+        },
+        {
+          "@type": "Service",
+          "name": "Electronics Sales",
+          "description": "Tech accessories and electronics products"
+        }
+      ]
+    }
+    </script>
     
     {# --- CRITICAL: The Tailwind script MUST be placed here in the parent base template head --- #}
     <script src="https://cdn.tailwindcss.com"></script>
@@ -13,60 +63,23 @@
     
     <title>My Shop - {% block title %}{% endblock title %}</title>
     
-    {# This block is for non-critical, extra head content from child templates #}
-    {% block extra_head %}{% endblock extra_head %} 
+        {# Prevent horizontal overflow on small screens and make media responsive #}
+        <style>
+            /* Ensure no horizontal scrollbar caused by overflow */
+            html, body { overflow-x: hidden; }
+            /* Make images, videos and iframes scale down on small screens */
+            img, video, iframe { max-width: 100%; height: auto; }
+            /* Ensure long words or unbroken strings wrap */
+            .break-words { word-break: break-word; }
+        </style>
+
+        {# This block is for non-critical, extra head content from child templates #}
+        {% block extra_head %}{% endblock extra_head %} 
     
 </head>
 <body class="bg-gray-100 min-h-screen flex flex-col">
 
-    <header class="bg-gray-800 text-white shadow-md">
-        <nav class="container mx-auto px-4 py-4 flex justify-between items-center">
-            
-            {# --- LOGO INTEGRATION: Replaced text with image --- #}
-            <a href="{% url 'home' %}" class="flex items-center space-x-2">
-                <img src="{% static 'images/imjlogo.webp' %}" alt="Image Electronics Logo" class="w-10 h-10 object-contain rounded-full">
-                <span class="text-2xl font-bold tracking-wide hidden sm:inline">Image Electronics</span>
-            </a>
-            {# --- END LOGO INTEGRATION --- #}
-            
-            <div class="space-x-4 flex items-center">
-                
-                <a href="{% url 'home' %}" class="hover:text-gray-300">Home</a> 
-                <a href="{% url 'store:store' %}" class="hover:text-gray-300">Products</a>
-                
-                <a href="{% url 'services:add_service_request' %}" class="hover:text-gray-300">Services</a>
-                
-                {# ⭐ IMPROVEMENT: Added cart icon and adjusted layout for it ⭐ #}
-                <a href="{% url 'store:cart' %}" class="hover:text-gray-300 relative flex items-center space-x-1">
-                    <i class="fas fa-shopping-cart text-lg"></i>
-                    <span>Cart</span>
-                    <span id="cart-total" class="bg-red-500 rounded-full px-2 text-xs absolute -top-2 -right-4">
-                        {% if user.is_authenticated %}{{ cartItems|default:0 }}{% else %}0{% endif %}
-                    </span>
-                </a>
-                
-                {# --- DYNAMIC LOGIN/LOGOUT BUTTON BLOCK (FIXED for allauth) --- #}
-                {% if request.user.is_authenticated %}
-                    <a href="{% url 'account_email' %}" class="text-sm text-gray-400 hover:text-white">Hello, **{{ request.user.username }}**</a>
-                    
-                    {# FIX: Use the correct allauth logout URL name 'account_logout' #}
-                    <form action="{% url 'account_logout' %}" method="post" class="inline">
-                        {% csrf_token %}
-                        <button type="submit" class="text-sm border border-red-500 text-red-500 hover:bg-red-500 hover:text-white px-3 py-1 rounded transition duration-200">
-                            Logout
-                        </button>
-                    </form>
-                    
-                {% else %}
-                    {# FIX: Use the correct allauth login URL name 'account_login' #}
-                    {# The button links to the login page, which has a link to signup #}
-                    <a href="{% url 'account_login' %}" class="bg-green-500 text-white hover:bg-green-600 px-3 py-1 rounded transition duration-200">Sign in</a>
-                {% endif %}
-                {# --- END DYNAMIC LOGIN/LOGOUT BUTTON BLOCK --- #}
-
-            </div>
-        </nav>
-    </header>
+    {% include 'store/_header_fragment.html' %}
 
     <main class="container mx-auto px-4 py-8 flex-grow">
         {# Display Django messages (e.g., success messages from allauth) #}
@@ -88,33 +101,68 @@
         {% endblock content %}
     </main>
 
-    {# --- UPDATED FOOTER SECTION --- #}
-    <footer class="mt-10 p-6 bg-gray-800 text-gray-400 border-t border-gray-700">
-        <div class="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center md:items-start space-y-4 md:space-y-0">
-            
-            <div class="text-center md:text-left">
-                <h4 class="text-lg font-semibold text-white mb-2">Image Electronics</h4>
-                <p class="text-sm">&copy; 2025 My E-commerce Site</p>
+    {# --- PROFESSIONAL FOOTER SECTION --- #}
+    <footer class="bg-gray-800 text-gray-300 mt-auto">
+        <div class="container mx-auto px-6 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <!-- Column 1: Company Info & Socials -->
+                <div class="space-y-4">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-2">
+                        <img src="{{ SAFE_STATIC_CLOUDINARY_IMJLOGO_URL }}" alt="Image Electronics Logo" class="w-10 h-10 object-contain rounded-full">
+                        <span class="text-xl font-bold text-white">Image Electronics</span>
+                    </a>
+                    <p class="text-sm text-gray-400">Your trusted source for quality electronics and expert services in Ghana.</p>
+                    <div class="flex space-x-4">
+                        <a href="https://web.facebook.com/IMAGEELECTRONICSGH" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition-colors" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://wa.me/233242872458" target="_blank" rel="noopener noreferrer" class="text-gray-400 hover:text-white transition-colors" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'home' %}" class="hover:text-white hover:underline">Home</a></li>
+                        <li><a href="{% url 'store:store' %}" class="hover:text-white hover:underline">Products</a></li>
+                        <li><a href="{% url 'services:add_service_request' %}" class="hover:text-white hover:underline">Request a Service</a></li>
+                        <li><a href="{% url 'store:about_us' %}" class="hover:text-white hover:underline">About Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Our Policies -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">Our Policies</h4>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'store:privacy_policy' %}" class="hover:text-white hover:underline">Privacy Policy</a></li>
+                        <li><a href="{% url 'store:terms_conditions' %}" class="hover:text-white hover:underline">Terms & Conditions</a></li>
+                        <li><a href="{% url 'store:shipping_info' %}" class="hover:text-white hover:underline">Shipping Information</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Contact Us -->
+                <address class="not-italic">
+                    <h4 class="text-lg font-semibold text-white mb-4">Contact & Location</h4>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt mr-2"></i>JP4F+9JV, Kwashieman, Accra, Ghana</p>
+                    <p class="mb-2"><i class="fas fa-envelope mr-2"></i><a href="mailto:imageelectronicsgh@yahoo.com" class="hover:text-white">imageelectronicsgh@yahoo.com</a></p>
+                    <p class="mb-2"><i class="fas fa-phone mr-2"></i><a href="tel:+233242872458" class="hover:text-white">+233 24 287 2458</a></p>
+                    <p><i class="fab fa-whatsapp mr-2"></i><a href="https://wa.me/233242872458" target="_blank" rel="noopener noreferrer" class="hover:text-white">WhatsApp Us</a></p>
+                </address>
             </div>
-            
-            {# ⭐ IMPROVEMENT: Wrapped contact info in <address> tag for semantic HTML ⭐ #}
-            <address class="text-center md:text-left not-italic">
-                <h4 class="text-lg font-semibold text-white mb-2">Contact & Location 📍</h4>
-                <p class="text-sm">
-                    **Address:** Santa Maria, Ghana (Area Code 00233)
-                </p>
-                <p class="text-sm">
-                    **Email:** <a href="mailto:imageelectronicsgh@yahoo.com" class="hover:text-white underline">imageelectronicsgh@yahoo.com</a>
-                </p>
-            </address>
-            
+            <div class="mt-8 pt-6 border-t border-gray-700 text-center text-sm text-gray-500">
+                &copy; {% now "Y" %} Image Electronics. All Rights Reserved.
+            </div>
         </div>
     </footer>
-    {# --- END UPDATED FOOTER SECTION --- #}
 
     <script type="text/javascript">
         // 1. Define the 'user' status for cart.js
         var user = '{{ request.user.is_authenticated|yesno:"AuthenticatedUser,AnonymousUser" }}';
+
+        // 1.b Define the login URL so static JS can redirect/show link
+        var loginUrl = '{% url "account_login" %}';
         
         // 2. Define the CSRF Token for all AJAX POST requests
         var csrftoken = '{{ csrf_token }}';
@@ -122,7 +170,274 @@
         console.log('User Status:', user);
     </script>
     
-    <script type="text/javascript" src="{% static 'store/js/cart.js' %}"></script>
+    <!-- Emergency inline cart handlers: quick fallback for mobile clients that may be running cached external JS -->
+    <script type="text/javascript">
+        (function(){
+            if (window.__inline_cart_installed) return; window.__inline_cart_installed = true;
+
+            function showInlineToast(msg, timeout){
+                timeout = timeout || 2200;
+                try{
+                    var wrap = document.getElementById('mobile-toast-inner');
+                    if (!wrap) return;
+                    wrap.textContent = msg;
+                    wrap.classList.remove('hidden');
+                    wrap.style.opacity = '1';
+                    setTimeout(function(){ wrap.classList.add('hidden'); }, timeout);
+                }catch(e){/* ignore */}
+            }
+
+            function applyHeaderHtml(html){
+                try{
+                    if (!html) return;
+                    var parser = new DOMParser();
+                    var doc = parser.parseFromString(html, 'text/html');
+                    var newHeader = doc.querySelector('header');
+                    var curHeader = document.querySelector('header');
+                    if (newHeader && curHeader) {
+                        curHeader.innerHTML = newHeader.innerHTML;
+                    }
+                }catch(e){/* ignore */}
+            }
+
+            function safeParseJSON(text){ try { return JSON.parse(text); } catch(e){ return null; } }
+
+            function inlineUpdate(productId, action){
+                try{
+                    var url = '/store/update_item/';
+                    var body = JSON.stringify({productId: productId, action: action});
+                    fetch(url, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {'Content-Type':'application/json','X-CSRFToken': csrftoken},
+                        body: body
+                    }).then(function(resp){
+                        return resp.text().then(function(text){ return {ok: resp.ok, status: resp.status, text: text}; });
+                    }).then(function(r){
+                        var data = safeParseJSON(r.text) || {};
+                        if (!r.ok) {
+                            if (data.error === 'insufficient_stock') {
+                                showInlineToast(data.message || 'Insufficient stock');
+                            } else {
+                                showInlineToast('Cart update failed: ' + (data.message || r.status));
+                            }
+                            return;
+                        }
+                        // update counts from response
+                        try{
+                            var count = data.cartItems !== undefined ? data.cartItems : null;
+                            if (count !== null) {
+                                var el = document.getElementById('cart-total'); if (el) el.innerText = count;
+                                var el2 = document.getElementById('mobile-cart-count'); if (el2) el2.innerText = count;
+                                var el3 = document.getElementById('mobile-menu-cart-count'); if (el3) el3.innerText = count;
+                            }
+                        }catch(e){}
+                        // apply header_html if present
+                        if (data.header_html) applyHeaderHtml(data.header_html);
+                        showInlineToast('Cart updated');
+                        // On small screens, reload the page so the full page reflects server state
+                        try { if (window.innerWidth && window.innerWidth <= 640) { setTimeout(function(){ window.location.reload(); }, 300); } } catch(e){}
+                    }).catch(function(e){ showInlineToast('Cart update failed'); });
+                }catch(e){ /* ignore */ }
+            }
+
+            function attachInline(){
+                try{
+                    // If any button already has the modern cart listener mark, skip attaching
+                    if (document.querySelector('[data-listener="1"]') || document.querySelector('[data-inline-listener="1"]')) {
+                        return;
+                    }
+                    var buttons = document.querySelectorAll('.add-to-cart, .update-cart');
+                    for (var i=0;i<buttons.length;i++){
+                        var b = buttons[i];
+                        if (b.dataset && b.dataset.inlineListener) continue;
+                        (function(btn){
+                            var handler = function(ev){
+                                try{ ev.preventDefault(); }catch(e){}
+                                var pid = btn.dataset.product || btn.getAttribute('data-product');
+                                var act = btn.dataset.action || btn.getAttribute('data-action');
+                                if (!act) return;
+                                btn.dataset.inlineListener = '1';
+                                inlineUpdate(pid, act);
+                            };
+                            try{ btn.addEventListener('pointerdown', handler); }catch(e){}
+                            try{ btn.addEventListener('touchstart', handler); }catch(e){}
+                            try{ btn.addEventListener('click', handler); }catch(e){}
+                        })(b);
+                    }
+                }catch(e){ /* ignore */ }
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachInline); else attachInline();
+        })();
+    </script>
+
+     {% if '/portal' not in request.path %}
+     <script type="text/javascript" src="{% static 'store/js/cart.js' %}?v={% now "U" %}"></script>
+     {% endif %}
+
+    <!-- Removed runtime loader that dynamically re-inserted cart.js to avoid duplicate script loads -->
+
+    <script type="text/javascript">
+        (function(){
+            // Runtime patch: ensure same-origin fetches include cookies by default.
+            // This helps when an older static bundle lacking `credentials` is still being served.
+            try {
+                var _fetch = window.fetch;
+                if (!_fetch) return;
+                window.fetch = function(resource, init){
+                    try {
+                        var url = (typeof resource === 'string') ? resource : (resource && resource.url);
+                        var isSameOrigin = url && (url.indexOf('http') !== 0 || url.indexOf(window.location.origin) === 0);
+                        if (isSameOrigin) {
+                            init = init || {};
+                            if (!('credentials' in init)) {
+                                init.credentials = 'same-origin';
+                            }
+                        }
+                    } catch (e) { /* ignore */ }
+                    return _fetch.call(this, resource, init);
+                };
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
+
+    {# Page view tracking: send page view + unload duration to analytics endpoint #}
+    <!-- Mobile floating cart button (appears on small screens) -->
+    <div id="mobile-floating-cart" class="fixed bottom-6 right-4 z-50 md:hidden hidden">
+        <button id="mobile-cart-btn" class="flex items-center space-x-3 bg-indigo-600 text-white px-4 py-3 rounded-full shadow-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 7m13-7l2 7m-9 0a1 1 0 11-2 0 1 1 0 012 0zm8 0a1 1 0 11-2 0 1 1 0 012 0z" />
+            </svg>
+            <span class="font-medium">Cart</span>
+            <span id="mobile-cart-count" class="bg-red-500 text-xs rounded-full px-2 py-0.5">0</span>
+        </button>
+    </div>
+
+        <!-- Toast container for mobile notifications -->
+        <div id="mobile-toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none">
+            <div id="mobile-toast-inner" class="hidden bg-gray-900 text-white px-4 py-2 rounded shadow-lg text-sm"></div>
+        </div>
+
+    <script type="text/javascript">
+    (function(){
+        // Helper: get cookie value
+        function getCookie(name) {
+            let v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+            return v ? v.pop() : '';
+        }
+
+        var startTime = Date.now();
+        var path = window.location.pathname + window.location.search;
+        var title = document.title;
+        var referrer = document.referrer || '';
+
+        function sendPayload(payload, useBeacon){
+            var url = '{% url "store:record_page_view" %}';
+            try{
+                if (useBeacon && navigator.sendBeacon) {
+                    var blob = new Blob([JSON.stringify(payload)], {type: 'application/json'});
+                    navigator.sendBeacon(url, blob);
+                    return;
+                }
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload)
+                }).catch(function(e){/* ignore */});
+            }catch(e){/* ignore */}
+        }
+
+        // Ensure anonymous visitors have a session cookie before sending the first pageview.
+        // We attempt a lightweight GET to the ensure_session endpoint and wait briefly
+        // (300ms) for it to complete; if it doesn't, proceed with the pageview so
+        // we don't block rendering for long.
+        (function(){
+            var ensureUrl = '/store/session/ensure/';
+            try {
+                var ensurePromise = fetch(ensureUrl, { method: 'GET', credentials: 'same-origin' }).catch(function(){});
+                var timeout = new Promise(function(resolve){ setTimeout(resolve, 300); });
+                Promise.race([ensurePromise, timeout]).then(function(){
+                    sendPayload({path: path, title: title, referrer: referrer, duration: null}, false);
+                }).catch(function(){
+                    // on unexpected errors, still send the pageview
+                    sendPayload({path: path, title: title, referrer: referrer, duration: null}, false);
+                });
+            } catch (e) {
+                // If anything goes wrong, fall back to sending the pageview immediately
+                sendPayload({path: path, title: title, referrer: referrer, duration: null}, false);
+            }
+        })();
+
+        // On unload send duration (use sendBeacon when available)
+        window.addEventListener('beforeunload', function(){
+            var duration = (Date.now() - startTime) / 1000.0;
+            sendPayload({path: path, title: title, referrer: referrer, duration: duration}, true);
+        });
+    })();
+    </script>
+
+        <script>
+            // Mobile nav toggle
+            document.addEventListener('DOMContentLoaded', function(){
+                var btn = document.getElementById('nav-toggle');
+                var menu = document.getElementById('mobile-menu');
+                if (!btn || !menu) return;
+                btn.addEventListener('click', function(){
+                    if (menu.classList.contains('hidden')) {
+                        menu.classList.remove('hidden');
+                    } else {
+                        menu.classList.add('hidden');
+                    }
+                });
+            });
+        </script>
+
+        <script>
+            // Mobile floating cart behavior: initialize count and click handler
+            document.addEventListener('DOMContentLoaded', function () {
+                try {
+                    var mobileWrap = document.getElementById('mobile-floating-cart');
+                    var mobileBtn = document.getElementById('mobile-cart-btn');
+                    var mobileCount = document.getElementById('mobile-cart-count');
+                    var headerCountEl = document.getElementById('cart-total');
+
+                    function syncFromHeader() {
+                        try {
+                            var headerText = headerCountEl ? headerCountEl.innerText.trim() : '';
+                            var parsed = parseInt(headerText || '0', 10) || 0;
+                            if (mobileCount) mobileCount.innerText = parsed;
+                            if (mobileWrap) {
+                                if (parsed > 0) mobileWrap.classList.remove('hidden'); else mobileWrap.classList.add('hidden');
+                            }
+                        } catch (e) { /* ignore */ }
+                    }
+
+                    // initial sync
+                    syncFromHeader();
+
+                    if (mobileBtn) {
+                        mobileBtn.addEventListener('click', function (e) {
+                            // If user is authenticated go to cart, otherwise go to login
+                            try {
+                                if (typeof user !== 'undefined' && user !== 'AnonymousUser') {
+                                    window.location.href = '{% url "store:cart" %}';
+                                } else {
+                                    window.location.href = '{% url "account_login" %}';
+                                }
+                            } catch (ex) { console.error(ex); }
+                        });
+                    }
+                } catch (err) {
+                    console.debug('mobile cart init failed', err);
+                }
+            });
+        </script>
 
 </body>
 </html>
